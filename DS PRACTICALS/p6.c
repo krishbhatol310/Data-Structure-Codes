@@ -1,97 +1,151 @@
 // 6.1 Write a program which create binary search tree.
-// 6.2 Implement recursive tree traversing methods in-order, preorder and post-order
-// traversal.both sorce code
+
 #include <stdio.h>
 #include <stdlib.h>
 
 struct Node {
-    int key;
-    struct Node *left;
-    struct Node *right;
+    int data;
+    struct Node *left, *right;
 };
 
-struct Node *insert(struct Node *root, int key) {
+struct Node* createNode(int value) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+struct Node* insert(struct Node* root, int value) {
     if (root == NULL) {
-        struct Node *node = malloc(sizeof(struct Node));
-        if (node == NULL) {
-            printf("Memory allocation failed\n");
-            exit(1);
-        }
-        node->key = key;
-        node->left = node->right = NULL;
-        return node;
+        return createNode(value);
     }
-
-    if (key < root->key)
-        root->left = insert(root->left, key);
-    else if (key > root->key)
-        root->right = insert(root->right, key);
-    else
-        printf("Duplicate key %d ignored\n", key);
-
+    if (value < root->data) {
+        root->left = insert(root->left, value);
+    } else if (value > root->data) {
+        root->right = insert(root->right, value);
+    }
     return root;
 }
 
-void inorder(struct Node *root) {
-    if (root == NULL)
+/* Prints the BST visually as a sideways/indented tree */
+void printTree(struct Node* root, int space, char branch) {
+    int i;
+    if (root == NULL) {
         return;
-    inorder(root->left);
-    printf("%d ", root->key);
-    inorder(root->right);
-}
+    }
+    space += 5;
 
-void preorder(struct Node *root) {
-    if (root == NULL)
-        return;
-    printf("%d ", root->key);
-    preorder(root->left);
-    preorder(root->right);
-}
+    printTree(root->right, space, '/');
 
-void postorder(struct Node *root) {
-    if (root == NULL)
-        return;
-    postorder(root->left);
-    postorder(root->right);
-    printf("%d ", root->key);
-}
+    printf("\n");
+    for (i = 5; i < space; i++) {
+        printf(" ");
+    }
+    printf("%c-- %d\n", branch, root->data);
 
-void freeTree(struct Node *root) {
-    if (root == NULL)
-        return;
-    freeTree(root->left);
-    freeTree(root->right);
-    free(root);
+    printTree(root->left, space, '\\');
 }
 
 int main() {
-    struct Node *root = NULL;
-    int n, key;
+    struct Node* root = NULL;
+    int n, value, i;
 
     printf("Enter number of nodes: ");
-    if (scanf("%d", &n) != 1 || n < 1) {
-        printf("Invalid number\n");
-        return 1;
+    scanf("%d", &n);
+
+    printf("Enter %d elements:\n", n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Enter %d keys: ", n);
-    for (int i = 0; i < n; i++) {
-        if (scanf("%d", &key) != 1) {
-            printf("Invalid key\n");
-            freeTree(root);
-            return 1;
-        }
-        root = insert(root, key);
-    }
+    printf("\nBinary Search Tree Structure:\n");
+    printTree(root, 0, '*');
 
-    printf("\nIn-order: ");
-    inorder(root);
-    printf("\nPre-order: ");
-    preorder(root);
-    printf("\nPost-order: ");
-    postorder(root);
-    printf("\n");
-
-    freeTree(root);
     return 0;
 }
+// 6.2 Implement recursive tree traversing methods in-order, preorder and post-order
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+struct Node* createNode(int value) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+struct Node* insert(struct Node* root, int value) {
+    if (root == NULL) return createNode(value);
+    if (value < root->data)
+        root->left = insert(root->left, value);
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+    return root;
+}
+
+void printTree(struct Node* root, int space, char branch) {
+    int i;
+    if (root == NULL) return;
+    space += 5;
+
+    printTree(root->right, space, '/');
+    printf("\n");
+    for (i = 5; i < space; i++) printf(" ");
+    printf("%c-- %d\n", branch, root->data);
+    printTree(root->left, space, '\\');
+}
+
+void preorder(struct Node* root) {
+    if (root != NULL) {
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+void inorder(struct Node* root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
+}
+
+void postorder(struct Node* root) {
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
+    }
+}
+
+int main() {
+    struct Node* root = NULL;
+    int elements[] = {50, 30, 70, 20, 40, 60, 80};
+    int i;
+
+    for (i = 0; i < 7; i++) {
+        root = insert(root, elements[i]);
+    }
+
+    printf("Tree View:\n");
+    printTree(root, 0, '*');
+
+    printf("\nPre-order Traversal:  ");
+    preorder(root);
+
+    printf("\nIn-order Traversal:   ");
+    inorder(root);
+
+    printf("\nPost-order Traversal: ");
+    postorder(root);
+
+    return 0;
+}
+
